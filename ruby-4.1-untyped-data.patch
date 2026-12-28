@@ -1,7 +1,6 @@
 --- a/include/ruby/ruby.h
 +++ b/include/ruby/ruby.h
-@@ -425,7 +425,66 @@
- #endif
+@@ -426,6 +426,65 @@
  
  #if !defined RUBY_EXPORT && !defined RUBY_NO_OLD_COMPATIBILITY
  # include "ruby/backward.h"
