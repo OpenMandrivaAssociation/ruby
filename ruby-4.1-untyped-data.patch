@@ -1,0 +1,65 @@
+--- a/include/ruby/backward.h
++++ b/include/ruby/backward.h
+@@ -16,4 +16,62 @@
+ # error RUBY_SHOW_COPYRIGHT_TO_DIE is deprecated
+ #endif
+ 
++
++/* Ruby 4.1 removed the untyped Data_* macros (Feature #21768). Extensions
++ * still pass a mark function, a free function, and a pointer. Typed data
++ * stores that pointer at the same offset, so the old call sites keep working.
++ * Each (mark, free) pair gets one permanent type; the pointer is handed to
++ * the garbage collector and must not move.
++ */
++#ifndef Data_Wrap_Struct
++static inline const rb_data_type_t *
++ruby41_untyped_data_type(RUBY_DATA_FUNC mark, RUBY_DATA_FUNC free_fn)
++{
++    struct ruby41_slot {
++        RUBY_DATA_FUNC mark;
++        RUBY_DATA_FUNC free_fn;
++        rb_data_type_t type;
++        struct ruby41_slot *next;
++    };
++    static struct ruby41_slot *head;
++    struct ruby41_slot *slot;
++
++    for (slot = head; slot; slot = slot->next) {
++        if (slot->mark == mark && slot->free_fn == free_fn)
++            return &slot->type;
++    }
++    slot = RB_ZALLOC_N(struct ruby41_slot, 1);
++    slot->mark = mark;
++    slot->free_fn = free_fn;
++    slot->type.wrap_struct_name = "untyped data";
++    slot->type.function.dmark = mark;
++    slot->type.function.dfree = free_fn;
++    slot->next = head;
++    head = slot;
++    return &slot->type;
++}
++
++static inline VALUE
++ruby41_data_make(VALUE klass, size_t size, const rb_data_type_t *type, void **sval)
++{
++    VALUE result = rb_data_typed_object_zalloc(klass, size, type);
++    /* Flags do not include RUBY_TYPED_EMBEDDABLE, so the payload is external. */
++    *sval = RTYPEDDATA(result)->data;
++    return result;
++}
++
++# define Data_Wrap_Struct(klass, mark, free, sval) \
++    rb_data_typed_object_wrap((klass), (void *)(sval), \
++        ruby41_untyped_data_type(RBIMPL_DATA_FUNC(mark), RBIMPL_DATA_FUNC(free)))
++
++/* Check_Type(obj, T_DATA) is forbidden on 4.1 and rejects typed data on 4.0. */
++# define Data_Get_Struct(obj, type, sval) \
++    ((sval) = RBIMPL_CAST((type*)(RTYPEDDATA(obj)->data)))
++
++# define Data_Make_Struct(klass, type, mark, free, sval) \
++    ruby41_data_make((klass), sizeof(type), \
++        ruby41_untyped_data_type(RBIMPL_DATA_FUNC(mark), RBIMPL_DATA_FUNC(free)), \
++        RBIMPL_CAST((void **)&(sval)))
++#endif
++
+ #endif /* RUBY_RUBY_BACKWARD_H */

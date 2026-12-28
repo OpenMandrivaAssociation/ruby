@@ -38,7 +38,7 @@
 Summary:	Object Oriented Script Language
 Name:		ruby
 Version:	4.1.0
-Release:	1
+Release:	2
 License:	Ruby or GPLv2+
 Group:		Development/Ruby
 Url:		https://www.ruby-lang.org/
@@ -56,6 +56,8 @@ Patch3:		ruby-2.1.2-stdout-rouge-fix.patch
 # From Fedora
 Patch4:		ruby-2.1.0-Enable-configuration-of-archlibdir.patch
 Patch5:		ruby-2.1.0-custom-rubygems-location.patch
+# Feature #21768 removed the untyped Data_* macros. Extensions still call them.
+Patch6:		ruby-4.1-untyped-data.patch
 BuildRequires:	autoconf
 BuildRequires:	automake
 BuildRequires:	make
