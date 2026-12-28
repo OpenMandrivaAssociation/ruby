@@ -1,15 +1,18 @@
---- a/include/ruby/backward.h
-+++ b/include/ruby/backward.h
-@@ -16,4 +16,62 @@
- # error RUBY_SHOW_COPYRIGHT_TO_DIE is deprecated
+--- a/include/ruby/ruby.h
++++ b/include/ruby/ruby.h
+@@ -425,7 +425,66 @@
  #endif
  
+ #if !defined RUBY_EXPORT && !defined RUBY_NO_OLD_COMPATIBILITY
+ # include "ruby/backward.h"
 +
-+/* Ruby 4.1 removed the untyped Data_* macros (Feature #21768). Extensions
-+ * still pass a mark function, a free function, and a pointer. Typed data
-+ * stores that pointer at the same offset, so the old call sites keep working.
-+ * Each (mark, free) pair gets one permanent type; the pointer is handed to
-+ * the garbage collector and must not move.
++/* Ruby 4.1 removed the untyped Data_* macros (Feature #21768).
++ * main.c undefs RUBY_EXPORT, so ruby/backward.h is pulled in from
++ * rhash.h before rb_data_type_t exists. The replacements have to
++ * live here, after the typed-data headers.
++ * Extensions still pass a mark function, a free function, and a
++ * pointer. Typed data stores that pointer at the same offset.
++ * Each (mark, free) pair gets one permanent type.
 + */
 +#ifndef Data_Wrap_Struct
 +static inline const rb_data_type_t *
@@ -61,5 +64,6 @@
 +        ruby41_untyped_data_type(RBIMPL_DATA_FUNC(mark), RBIMPL_DATA_FUNC(free)), \
 +        RBIMPL_CAST((void **)&(sval)))
 +#endif
-+
- #endif /* RUBY_RUBY_BACKWARD_H */
+ #endif
+ 
+ #ifndef RUBY__ASAN_DEFAULT_OPTIONS
