@@ -37,7 +37,7 @@
 
 Summary:	Object Oriented Script Language
 Name:		ruby
-Version:	4.0.10
+Version:	4.1.0
 Release:	1
 License:	Ruby or GPLv2+
 Group:		Development/Ruby
@@ -51,9 +51,6 @@ Source4:	ruby-mode.el
 Source5:	rubygems.attr
 Source6:	rubygems.prov
 Source7:	rubygems.req
-# Use shared libs as opposed to static for mkmf
-# See bug rhbz#428384
-Patch1:		ruby-2.1.2-mkmf-use-shared.patch
 # http://redmine.ruby-lang.org/issues/5108
 Patch3:		ruby-2.1.2-stdout-rouge-fix.patch
 # From Fedora
@@ -61,8 +58,6 @@ Patch4:		ruby-2.1.0-Enable-configuration-of-archlibdir.patch
 Patch5:		ruby-2.1.0-custom-rubygems-location.patch
 BuildRequires:	autoconf
 BuildRequires:	automake
-BuildRequires:	libtool-base
-BuildRequires:	slibtool
 BuildRequires:	make
 BuildRequires:	byacc
 BuildRequires:	db18-devel
